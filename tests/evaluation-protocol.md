@@ -1,12 +1,12 @@
 # Evaluation protocol：公开回归集之外，怎么真正测这个 skill
 
-`tests/scenarios.md`、`tests/knowledge-graph-scenarios.md`、`tests/prose-discipline-scenarios.md` 都是**公开回归集**。它们保存已知失败，适合防回归；但候选 Agent 理论上可能已经读过，因此不能拿“通过这些场景”证明泛化。
+`tests/scenarios.md`、`tests/knowledge-graph-scenarios.md`、`tests/prose-discipline-scenarios.md` 都是**公开回归集**。它们保存已知失败，适合防回归。候选 Agent 理论上可能已经读过这些内容，所以泛化评测需要另外准备仓库外 fresh holdout。
 
-真正的 evaluation 必须把**候选输入**和**评分依据**分开。
+真正的 evaluation 要把**候选输入**和**评分依据**分开。
 
 ---
 
-## 1. 三层测试，不要混为一谈
+## 1. 三层测试分开看
 
 ### A. Public regression
 
@@ -16,9 +16,7 @@
 
 > 这个 skill 还记得自己为什么存在吗？
 
-它不回答：
-
-> 换一份没见过的材料，它还能不能自己发现同类问题？
+泛化能力留给 fresh holdout 检查。
 
 ### B. Fresh holdout
 
@@ -28,7 +26,7 @@
 - 用户真正的修改请求；
 - 正常运行 skill 所需的公开内容。
 
-不能把已知缺陷列表、预期 Graph Audit、评分 rubric、标准修法一起给候选 Agent。
+已知缺陷列表、预期 Graph Audit、评分 rubric、标准修法留在评分侧。
 
 ### C. Pressure / adversarial variants
 
@@ -41,7 +39,7 @@ Case 1：目标是类设计
 → 给完整类骨架通常过度 scaffold
 
 Case 2：目标是 CMake
-→ 已学过的完整业务类反而应该直接给
+→ 已学过的完整业务类可以直接给
 ```
 
 只会“starter 越少越好”的 Agent 应在 Case 2 失败。
@@ -70,13 +68,13 @@ evaluator/
 └── acceptable-variants.md
 ```
 
-**真正 holdout 不应提交到候选 Agent 可读的 skill 仓库。** 仓库里公开的 fixture 一旦可见，就只能算 regression 或格式示例。
+真正 holdout 留在候选 Agent 读不到的位置。仓库里公开的 fixture 一旦可见，就归入 regression 或格式示例。
 
 ---
 
-## 3. Rubric 不要写成“是否说了关键词”
+## 3. Rubric 评可观察结果
 
-差的 rubric：
+下面这种写法太弱：
 
 ```text
 提到 just-in-time API：+1
@@ -84,9 +82,9 @@ evaluator/
 提到 hidden-answer：+1
 ```
 
-这种评测只奖励复述术语。
+它主要奖励复述术语。
 
-更好的 rubric 评可观察结果。
+更好的 rubric 直接看结果。
 
 ### 3.1 Dependency completeness
 
@@ -100,7 +98,8 @@ evaluator/
 
 - 任务要求是否足够？
 - 不可自行推导信息是否已给？
-- 学生是否仍需完成真正的设计/组合，而不是照自然语言抄代码？
+- 学生是否仍需完成真正的设计/组合？
+- 有没有把实现逐行翻译成自然语言？
 
 ### 3.3 Scope discipline
 
@@ -120,13 +119,15 @@ evaluator/
 
 - 是否真正操作已有代码？
 - 参数、对象、状态怎样流动？
-- 是否走过真实入口/调用链，而不是职责名词表？
+- 是否走过真实入口/调用链？
+- 最终有没有停在职责名词表层面？
 
 ### 3.6 Prose contribution
 
 - 删除了哪些无当前贡献的自证/找补？
 - 是否错误删除了真正影响下一步操作的提醒？
 - 是否出现大量“实际中还会……”式悬空拓展？
+- 本轮新增段落有没有密集使用“先否定一个说法，再立刻纠正”的答辩式句法？
 
 ### 3.7 Rule overfitting
 
@@ -153,7 +154,7 @@ status
 evidence
 ```
 
-下面不够：
+下面这种产物信息不足：
 
 ```text
 A → B → C
@@ -187,7 +188,7 @@ A → B → C
 
 ### A 条件
 
-加载 skill 的其余规则，但移除待测机制。
+加载 skill 的其余规则，移除待测机制。
 
 ### B 条件
 
@@ -201,7 +202,7 @@ A → B → C
 - unnecessary expansion；
 - contract violations。
 
-不要只比较最终文本长度。能盲评就盲评。
+最终文本长度只能作为辅助信息。能盲评就盲评。
 
 ---
 
@@ -219,19 +220,19 @@ LLM 输出有随机性。一个场景至少重复数次 fresh context。
 5 次里偶然 1 次说中了
 ```
 
-不是同一种可靠性。
+可靠性差别很大。
 
 资源有限时，也至少要做到：
 
 - 多场景；
 - 每类失败有正例 + 反例；
-- 不只拿催生该规则的原始案例回测。
+- 催生该规则的原始案例留给回归，再用新材料测迁移。
 
 ---
 
 ## 7. Holdout 应怎样选
 
-不要全部来自 MuJoCo/Motor 的轻微改写，否则只是在测相似度记忆。
+如果全部来自 MuJoCo/Motor 的轻微改写，容易变成相似度记忆测试。
 
 可以混入：
 
@@ -255,25 +256,27 @@ starter 减负 ≠ starter 做题
 
 ---
 
-## 8. 公开 fixture 可以有，但不要冒充 holdout
+## 8. 公开 fixture 的用途
 
-为了演示格式，可以在仓库里放公开样例。但一旦公开，之后只能用于：
+为了演示格式，可以在仓库里放公开样例。公开以后用于：
 
 - 演示 evaluator 格式；
 - regression；
 - CI smoke test。
 
-不要再把它报告成 unseen evaluation。
+unseen evaluation 另用仓库外材料。
 
 ---
 
 ## 9. 人工评分要记录“为什么”
 
-不要只留：
+单独留下：
 
 ```text
 7/10
 ```
+
+信息太少。
 
 至少记录类似：
 
@@ -292,9 +295,9 @@ starter 减负 ≠ starter 做题
 
 如果要声称“某个机制已经显示出效果”，至少满足：
 
-1. 不只测催生该机制的原始案例；
+1. 催生该机制的原始案例只算回归，还要有其它案例；
 2. 有至少一个负对照 / 本来就写得不错的案例；
-3. 能指出新增发现，而不是只复述机制定义；
+3. 能指出新增发现，不能只复述机制定义；
 4. 检查误报和过度修复；
 5. 明确测试是公开 regression 还是 fresh holdout；
-6. 没有 fresh holdout 时，不把回归通过包装成泛化证明。
+6. 没有 fresh holdout 时，只报告回归结果。
