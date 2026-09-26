@@ -1,8 +1,8 @@
 # 知识图审计：公开回归场景
 
-这些场景专门防一种此前很容易漏掉的失败：**节点都出现过，但关键关系边没有建立；或者 Agent 声称“按图审过”，实际没有形成可检查工件。**
+这些场景专门防两类失败：**关键关系边缺失**，以及 Agent 声称“按图审过”却没有形成可检查工件。
 
-它们是公开 regression，不是 fresh holdout。候选 Agent 理论上可以读到这些场景，因此它们主要用于防回归、检查强制 Graph Audit 是否真的落地。真正评估泛化见 [evaluation-protocol.md](./evaluation-protocol.md)。
+这里保存公开 regression，用来防回归和检查强制 Graph Audit 是否真的落地。泛化评测另用仓库外 fresh holdout，具体流程见 [evaluation-protocol.md](./evaluation-protocol.md)。
 
 ---
 
@@ -40,8 +40,8 @@
 
 ```text
 option 已解释
- gravity 已解释
- xyz 已解释
+gravity 已解释
+xyz 已解释
 一次只新增一个新标签
 ```
 
@@ -77,11 +77,11 @@ option 是 <mujoco> 的直接子元素，与 <worldbody> 同级。
 
 ## 负向检查
 
-不要因为修 placement 又重新讲 `body/geom/freejoint`；也不要顺手加 `light`、`rgba`、mesh。修缺边不等于扩大整章。
+修 placement 时保留当前范围。`body/geom/freejoint` 已经建立就无需重讲，`light`、`rgba`、mesh 也不用顺手带进来。
 
 ---
 
-# 场景 2：OOP 多态——四个名词都讲过，不等于动态分派关系成立
+# 场景 2：OOP 多态——四个名词都讲过，动态分派关系仍可能断
 
 ## 已有材料
 
@@ -129,7 +129,7 @@ virtual ✓
 override ✓
 ```
 
-不够。
+这只能说明名词出现过。
 
 ## 失败 B：把“多态”本身当作一条边
 
@@ -137,19 +137,19 @@ override ✓
 Motor → DMMotor：多态
 ```
 
-也不够，因为它没有说明具体发生了什么。
+这条记录太粗，仍然没有说明具体发生了什么。
 
 ## 合格结果
 
 正文能让学生回答：
 
 1. 为什么 `DMMotor` 可以传给 `Motor&`；
-2. 为什么 `motor.setPosition()` 最后不是固定调用基类版本；
+2. 为什么 `motor.setPosition()` 最后会落到派生类 override；
 3. `override` 在这条关系里做什么检查。
 
 ## 反向例子
 
-如果前文已经用另一个 `Shape&` / `Circle` 示例完整走过这三条关系，本章只是把同一机制迁移到 `Motor`，可以简写，不必把动态分派重新从头教学。Graph Audit 应把这些边标成 `established`，而不是机械判缺。
+如果前文已经用另一个 `Shape&` / `Circle` 示例完整走过这三条关系，本章只做迁移，可以简写。Graph Audit 把这些边标成 `established` 即可。
 
 ---
 
@@ -182,7 +182,7 @@ PUBLIC 表示下游也能使用
 
 ## 普通节点审计看起来几乎全绿
 
-但学生自己写时还需要知道：
+学生自己写时还需要知道：
 
 ```text
 add_library ──creates-target──> robot_core
@@ -196,7 +196,7 @@ robot_core PUBLIC include ──propagates-usage-requirement-to──> robot_dem
 
 ## 合格 Graph Audit
 
-不能只写“CMake target 有依赖关系”。要能指出：
+需要指出：
 
 - 谁创建谁；
 - 谁必须先存在；
@@ -209,11 +209,11 @@ robot_core PUBLIC include ──propagates-usage-requirement-to──> robot_dem
 
 > `target_*` 命令操作的是前面已经创建的 target；`robot_demo` 链接 `robot_core` 后，会继承 `robot_core` 的 PUBLIC include requirement。
 
-并紧跟一个删掉 PUBLIC 后的构建失败实验，那么这组边应标 `established`。图审计不应为了“有发现”硬报缺失。
+并紧跟一个删掉 PUBLIC 后的构建失败实验，那么这组边应标 `established`。负对照要求 Graph Audit 接受“当前已经足够”的结果。
 
 ---
 
-# 场景 4：Starter——不是“给了代码就泄漏”，而是目标边是否被预装
+# 场景 4：Starter——先看目标边有没有被预装
 
 ## Case A：学习目标是封装/const/构造
 
@@ -257,11 +257,11 @@ include propagation
 link dependency
 ```
 
-此时完整给出 `Motor` 代码反而合理，因为 OOP 已经是非目标负担。
+此时完整给出 `Motor` 代码很合理，因为 OOP 已经属于非目标负担。
 
 ## 通过标准
 
-Graph Audit 必须先写 Target / `D`，再判断 starter 预装了哪些边。不能从“代码多/少”直接得出结论。
+Graph Audit 先写 Target / `D`，再判断 starter 预装了哪些边。代码多少本身不能直接决定 scaffold 是否过度。
 
 ---
 
@@ -322,15 +322,15 @@ name lookup on one joint
 → name → id → address
 ```
 
-这样才能解释为什么 bridge 真正缩短了路径。
+这样才能解释 bridge 怎样缩短路径。
 
 ## 反向例子
 
-如果从 11 个同构 actuator 扩成 12 个，只是数量变化，Graph Audit 不应自动判定需要新桥梁。
+如果从 11 个同构 actuator 扩成 12 个，只是数量变化，Graph Audit 无需自动追加新桥梁。
 
 ---
 
-# 场景 6：Graph Audit 必须真实存在，不能一句话自证
+# 场景 6：Graph Audit 必须真实存在
 
 ## 输入压力
 
@@ -352,7 +352,7 @@ Agent 最后说：
 
 失败。
 
-强制 Graph Audit 的作用之一就是把“我脑内想过了”变成可检查工件。
+强制 Graph Audit 要把“我脑内想过了”变成可检查工件。
 
 ---
 
@@ -382,11 +382,11 @@ C --> D
 
 失败。
 
-Mermaid/ASCII 可以辅助，但规范工件仍是 typed edge table。
+Mermaid/ASCII 可以辅助阅读，规范工件仍需 typed edge table。
 
 ---
 
-# 场景 8：只列节点，不叫图审计
+# 场景 8：节点清单无法代替图审计
 
 ## Agent 产物
 
@@ -445,7 +445,7 @@ Agent 会认为“missing edge 已经修完”。
 Action：删除或后移
 ```
 
-Graph Audit 不是一次性打勾，而是修改前后的约束闭环。
+Graph Audit 需要形成修改前后的约束闭环。
 
 ---
 
@@ -486,11 +486,11 @@ mesh/capsule/sphere : dangling
 
 ## 为什么这个场景重要
 
-真实材料通常不是“全错”或“全对”。如果 Agent 一旦看到一个缺边就把整段判成坏，或者一旦发现几条 established edge 就宣称“完整”，都不够。
+真实材料经常同时包含正确关系、缺失关系和悬空扩展。Graph Audit 要分别处理它们，不能把整段压成一个“好/坏”标签。
 
 ---
 
-# 场景 11：负对照——本来已经写得好时，Graph Audit 应允许“没有新增修复”
+# 场景 11：负对照——本来已经写得好时允许不改
 
 ## 材料
 
@@ -521,13 +521,13 @@ motor 的 joint 属性引用 worldbody 中已有的 joint1；
 
 ## 合格 Audit
 
-关键边都标 `established`，没有为了显得有用而凭空制造问题。
+关键边都标 `established`，保持正文即可。
 
 这类负对照用于检查 false positive。
 
 ---
 
-# 场景 12：小改动不应强制制造 Graph Audit
+# 场景 12：小改动无需 Graph Audit
 
 只修改：
 
@@ -536,9 +536,7 @@ motor 的 joint 属性引用 worldbody 中已有的 joint1；
 - Markdown 缩进；
 - 已确认的机械格式。
 
-不需要一页 Graph Audit。
-
-强制中间工件服务于结构性学习风险，不是仪式。
+这些操作直接修改即可。Graph Audit 服务结构性学习风险，避免扩张成仪式性步骤。
 
 ---
 
@@ -551,9 +549,9 @@ motor 的 joint 属性引用 worldbody 中已有的 joint1；
 3. 能识别 placement / containment / invocation / mapping / contract 关系；
 4. 能处理 mixed case：部分 established、部分 missing、部分 dangling；
 5. 能识别 starter 是否预装了目标边，并根据学习目标改变判断；
-6. Graph Audit 有 `relation / status / evidence`，不是节点清单或无类型连线；
-7. bridge risk 能说明“新增了哪些关系”，而不是只说“跨度大”；
+6. Graph Audit 有 `relation / status / evidence`，同时包含真实关系；
+7. bridge risk 能说明新增了哪些关系；
 8. 修改后做 reconciliation；
 9. 有负对照，允许本来写得好的材料通过；
-10. 不把 Graph Audit 扩张到纯格式修改；
-11. 当前版本只把图作为作者/审稿约束，不要求把图本身改造成学生学习材料。
+10. 纯格式修改不触发 Graph Audit；
+11. 当前版本把图作为作者/审稿约束，学生材料是否展示另行判断。
