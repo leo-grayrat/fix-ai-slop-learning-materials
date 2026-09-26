@@ -76,6 +76,58 @@ option ──sibling-of───────> worldbody
 
 详细模型见 [knowledge-graph-model.md](references/knowledge-graph-model.md)。
 
+### Graph Audit 在高风险场景中必须显式产出
+
+不能只在内部声称“已经按图检查”。下面任一情况出现时，**在改写前先产出一个可检查的局部 Graph Audit**：
+
+- 新写或大幅重构一个章节；
+- 第一次引入第三方 API、DSL、XML/JSON/YAML/CMake 等外部语法系统；
+- 从玩具示例跨到更复杂系统；
+- 设计或重构 starter/TODO、自动测试；
+- 多个此前分开讲过的概念第一次组合；
+- 用户已经指出“这里是不是默认学生知道 X”“A、B 都讲了但还是不会组合”之类隐含前置问题。
+
+普通措辞修改、错别字、纯格式修复不强制做 Graph Audit。
+
+Graph Audit 是**作者/审稿中间工件**，默认不要塞进学生正文。若工作环境有可保存的草稿/文件，写入那里；否则在改稿过程或回复中显式给出。关键要求是它必须真实存在、可被检查，不能用一句“已检查知识图”代替。
+
+固定最小格式：
+
+```text
+## Graph Audit
+Scope: 审计范围
+Target: 学生完成这段后必须能做什么
+
+Known:
+- 已建立的关键节点/边
+
+New nodes:
+- 本段新节点
+
+Required edges:
+| from | relation | to | status | evidence |
+|---|---|---|---|---|
+| ... | ... | ... | established / missing / uncertain / deferred | 章节/代码/starter/test 中的依据 |
+
+Dangling nodes:
+- 当前被提到、但不在任务路径上且未教到可用程度的节点
+
+Bridge risk:
+- 是否存在一次跨入过多新节点/新边的跳跃
+
+Actions:
+- 补 / 后移 / 删除 / 保持
+```
+
+**边表是规范产物。** Mermaid、ASCII 图等可以辅助阅读，但不能替代带关系类型、状态和证据的边表。否则 Agent 很容易画出一张漂亮但不可审计的图。
+
+改完后再做一次简短的 reconciliation：
+
+- 原先 `missing / uncertain` 的边是否已经处理；
+- 是否有新加入的节点/边没有被审计；
+- `dangling nodes` 是否删除、后移或明确保留理由；
+- bridge risk 是否已经通过中间步骤消解。
+
 ---
 
 # 工作流程
@@ -99,6 +151,8 @@ option ──sibling-of───────> worldbody
 > 这里第一次要求学生理解或使用什么？它依赖哪些此前知识？
 
 不仅列节点，还要写关键边：谁依赖谁、谁包含谁、谁作用于谁、谁映射到谁。
+
+如果命中上面的高风险条件，把这些判断写进显式 Graph Audit，而不是只在内部想一遍。
 
 如果下一任务一次增加多个新维度，寻找桥梁步骤。
 
@@ -354,7 +408,7 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 - 关键组合关系；
 - 从一个可工作版本演化到下一个版本的过程。
 
-删完后重新跑前九项审计。
+删完后重新跑前九项审计，并对强制 Graph Audit 场景做 reconciliation。
 
 ---
 
@@ -379,6 +433,9 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 - [ ] 学习者起点 `K` 已明确；
 - [ ] 最终行为与结构要求 `R` 已明确；
 - [ ] 不可推导信息 `E` 在使用前出现，包含关键组合/放置/映射关系；
+- [ ] 命中高风险场景时，已真实产出显式 Graph Audit，而非仅声称“已检查”；
+- [ ] Graph Audit 的关键边带 relation、status、evidence，不能只画无类型连线；
+- [ ] 修改后已对 Graph Audit 做 reconciliation；
 - [ ] 隐藏参考答案后，练习仍可独立完成；
 - [ ] 零脑补测试能给关键结构决定找到来源；
 - [ ] 练习没有退化成复制上一屏；
@@ -398,7 +455,7 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 
 - 常见结构性失败：[failure-modes.md](references/failure-modes.md)
 - 自说自话、找补与悬空拓展：[prose-discipline.md](references/prose-discipline.md)
-- 知识图节点/边模型：[knowledge-graph-model.md](references/knowledge-graph-model.md)
+- 知识图节点/边模型与强制审计工件：[knowledge-graph-model.md](references/knowledge-graph-model.md)
 - 常用改写模式：[rewrite-patterns.md](references/rewrite-patterns.md)
 - OOP 与 MuJoCo 完整案例：[worked-examples.md](references/worked-examples.md)
 - 基线与压力测试：[scenarios.md](tests/scenarios.md)
