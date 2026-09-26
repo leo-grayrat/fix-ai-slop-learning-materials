@@ -23,12 +23,13 @@
 - [`SKILL.md`](./SKILL.md)：每次实际改稿时应加载的核心方法；
 - [`references/knowledge-graph-model.md`](./references/knowledge-graph-model.md)：把学习材料看成节点与关系边，并规定高风险场景下必须显式产出 Graph Audit；
 - [`references/prose-discipline.md`](./references/prose-discipline.md)：处理 compliance narration、anticipatory defense、dangling expansion、learner-state assertion；
-- [`references/failure-modes.md`](./references/failure-modes.md)：AI 常见偏移、偷懒方式和错误回调；
-- [`references/rewrite-patterns.md`](./references/rewrite-patterns.md)：requirements-first、starter 遮罩、增量构造、桥梁模型、真实重构等方法；
+- [`references/failure-modes.md`](./references/failure-modes.md)：AI 常见偏移、偷懒方式、规则过拟合和错误回调；
+- [`references/rewrite-patterns.md`](./references/rewrite-patterns.md)：requirements-first、starter 遮罩、增量构造、桥梁模型、真实重构，以及这些 pattern 的灰区；
 - [`references/worked-examples.md`](./references/worked-examples.md)：OOP 与 MuJoCo 两个并列的完整转写案例；
-- [`tests/scenarios.md`](./tests/scenarios.md)：从真实失败中整理出的基线与压力测试场景；
+- [`tests/scenarios.md`](./tests/scenarios.md)：公开回归集。保留真实材料、失败演化、第一次修复仍失败、灰区与反例；
 - [`tests/knowledge-graph-scenarios.md`](./tests/knowledge-graph-scenarios.md)：回归“节点讲过但关系边没讲”，以及“Agent 声称检查过但没有真正产图”的失败；
-- [`tests/prose-discipline-scenarios.md`](./tests/prose-discipline-scenarios.md)：回归“正确但无当前贡献”的正文垃圾，并包含防止过删的反向测试。
+- [`tests/prose-discipline-scenarios.md`](./tests/prose-discipline-scenarios.md)：回归“正确但无当前贡献”的正文垃圾，并包含防止过删的反向测试；
+- [`tests/evaluation-protocol.md`](./tests/evaluation-protocol.md)：区分 public regression 与 fresh holdout，说明 A/B、评分、负对照和污染控制。
 
 ## 核心判据
 
@@ -143,14 +144,51 @@ XML/MJCF 增量构造
 
 核心问题是：怎样控制首次信息量、依赖顺序和系统规模跳跃，新标签/API 是否真正接入已有结构，以及如何避免把未来的 mesh、碰撞、调试等主题用一句话提前点名成悬空节点。
 
+## Regression 不是 holdout
+
+这个仓库现在明确区分两种测试。
+
+### 公开回归
+
+`tests/scenarios.md` 等文件会直接写出：
+
+- 原材料；
+- 已发生的失败；
+- 第一次修复为什么不够；
+- 灰区与反向例子；
+- 可检查的通过条件。
+
+它们的作用是**防止已知问题重新出现**。因为候选 Agent 理论上能看到这些内容，所以不能拿“通过公开回归”证明 skill 对 unseen case 有泛化能力。
+
+### Fresh holdout
+
+真正做 evaluation 时，应在仓库外准备候选 Agent 没见过的教材片段。候选侧只给 source/starter/test/用户请求；评分侧单独保留 known issues、rubric 和 acceptable variants。
+
+还要有：
+
+- 本来已经写得不错的负对照；
+- 规则的近邻反例；
+- 对误报和过度修复的评分；
+- 必要时 A/B 消融和多次 fresh-context 重跑。
+
+具体见 [`tests/evaluation-protocol.md`](./tests/evaluation-protocol.md)。
+
 ## 修改这个 skill
 
 这类 skill 很容易退化成“循序渐进、面向初学者、不要太啰嗦”的口号，也很容易从“删废话”滑到“删掉必要澄清”，还可能把“知识图审计”退化成一句无法核验的自我声明。
 
-修改时应优先增加一个能复现实际失败的测试场景，再补规则或案例：
+修改时应优先增加一个能复现实际失败的公开回归场景，再补规则或案例。但公开回归本身要尽量保留真实上下文，不能写成：
 
-- 学习依赖问题：[`tests/scenarios.md`](./tests/scenarios.md)
-- 节点/边与 Graph Audit 问题：[`tests/knowledge-graph-scenarios.md`](./tests/knowledge-graph-scenarios.md)
-- 正文自说自话/悬空扩展：[`tests/prose-discipline-scenarios.md`](./tests/prose-discipline-scenarios.md)
+```text
+输入：出现 X 问题
+失败：Agent 做 X
+通过：不要 X，要 Y
+```
 
-不要只因为某条原则“听上去正确”就继续堆指导语。
+这种格式只测试 Agent 会不会复述原则。
+
+新增规则后，再问：
+
+> 这条规则如果被机械执行到极端，会不会制造一个反方向的新失败？
+
+必要时给公开回归增加灰区/反例。真正判断泛化时再使用仓库外 fresh holdout。
