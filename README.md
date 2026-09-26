@@ -10,6 +10,7 @@
 - starter/TODO 把真正需要思考的部分先做完；
 - 测试偷偷定义隐藏需求；
 - 从玩具例子直接跳真实系统；
+- 所有名词都“讲过了”，但关键组合关系从未建立；
 - 用户说“太长”以后，把必要教学台阶一起压掉；
 - 工程化、多线程、开源项目阅读退化成正确废话和 checklist；
 - 用正则批量做语义改稿，误删实际内容。
@@ -17,6 +18,7 @@
 ## 文件
 
 - [`SKILL.md`](./SKILL.md)：每次实际改稿时应加载的核心方法；
+- [`references/knowledge-graph-model.md`](./references/knowledge-graph-model.md)：把学习材料看成节点与关系边，检查首次组合、隐藏前置和复杂度跳跃；
 - [`references/failure-modes.md`](./references/failure-modes.md)：AI 常见偏移、偷懒方式和错误回调；
 - [`references/rewrite-patterns.md`](./references/rewrite-patterns.md)：requirements-first、starter 遮罩、增量构造、桥梁模型、真实重构等方法；
 - [`references/worked-examples.md`](./references/worked-examples.md)：OOP 与 MuJoCo 两个并列的完整转写案例；
@@ -40,6 +42,17 @@ K + R + E
    ↓
 学生能够独立写出 A
 ```
+
+这里的 `E` 不只包括 API 名、标签、字段和固定格式，也包括**不可自行推导的组合规则**：某个标签放在哪里、两个对象怎样连接、某个 target 为什么能被引用、某个测试为何成立。
+
+因此还可以把材料看成一个知识图：
+
+```text
+节点：概念 / API / 语法 / 任务事实 / 行为
+边：依赖 / 包含 / 放置 / 调用 / 映射 / 契约来源
+```
+
+AI 常见的问题是节点覆盖很好，边覆盖很差：`option`、`worldbody`、`gravity` 都分别解释过，却没有告诉学生 `option` 是 `<mujoco>` 的直接子元素、与 `<worldbody>` 同级。
 
 不能依赖：
 
@@ -68,7 +81,7 @@ K + R + E
 → CMake
 ```
 
-核心问题是：哪些信息必须明确告诉学生，哪些决策正应该由学生完成。
+核心问题是：哪些信息必须明确告诉学生，哪些决策正应该由学生完成；以及 `virtual`、派生类、`Motor&`、`override` 等节点之间的关系是否真正建立。
 
 ### MuJoCo
 
@@ -86,7 +99,7 @@ XML/MJCF 增量构造
 → 真实 unitree_mujoco 调用链
 ```
 
-核心问题是：怎样控制首次信息量、依赖顺序和系统规模跳跃。
+核心问题是：怎样控制首次信息量、依赖顺序和系统规模跳跃，以及新标签/API 是否真正接入了学生已经理解的结构。
 
 ## 修改这个 skill
 
