@@ -412,6 +412,22 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 
 ---
 
+# 测试这个 skill 时，区分 regression 和 holdout
+
+仓库里的 `tests/*.md` 是**公开回归材料**。它们可以详细记录真实失败、第一次修复和灰区，用来防止已知问题复发；但候选 Agent 理论上可以读到它们，因此不能拿“通过公开场景”证明泛化。
+
+如果要判断 skill 或某个机制是否真的迁移到新材料：
+
+- 使用候选 Agent 没见过的 fresh holdout；
+- 只给真实 source / starter / tests / 用户请求，不给 known issues 和 rubric；
+- 至少有正例、反例和本来已经写得不错的负对照；
+- 检查 recall，也检查误报、过度修复和规则机械化；
+- 不只拿催生该规则的原始例子回测。
+
+具体协议见 [tests/evaluation-protocol.md](tests/evaluation-protocol.md)。
+
+---
+
 # 语义编辑规则
 
 自然语言教学内容的删除、移动、合并、改写属于语义判断。
@@ -456,8 +472,9 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 - 常见结构性失败：[failure-modes.md](references/failure-modes.md)
 - 自说自话、找补与悬空拓展：[prose-discipline.md](references/prose-discipline.md)
 - 知识图节点/边模型与强制审计工件：[knowledge-graph-model.md](references/knowledge-graph-model.md)
-- 常用改写模式：[rewrite-patterns.md](references/rewrite-patterns.md)
+- 常用改写模式及灰区：[rewrite-patterns.md](references/rewrite-patterns.md)
 - OOP 与 MuJoCo 完整案例：[worked-examples.md](references/worked-examples.md)
-- 基线与压力测试：[scenarios.md](tests/scenarios.md)
-- 图模型测试：[knowledge-graph-scenarios.md](tests/knowledge-graph-scenarios.md)
-- 正文纪律测试：[prose-discipline-scenarios.md](tests/prose-discipline-scenarios.md)
+- 公开回归场景（真实失败演化）：[scenarios.md](tests/scenarios.md)
+- 图模型回归：[knowledge-graph-scenarios.md](tests/knowledge-graph-scenarios.md)
+- 正文纪律回归：[prose-discipline-scenarios.md](tests/prose-discipline-scenarios.md)
+- fresh holdout / A-B / 评分协议：[evaluation-protocol.md](tests/evaluation-protocol.md)
