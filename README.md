@@ -22,7 +22,8 @@
 - [`references/failure-modes.md`](./references/failure-modes.md)：AI 常见偏移、偷懒方式和错误回调；
 - [`references/rewrite-patterns.md`](./references/rewrite-patterns.md)：requirements-first、starter 遮罩、增量构造、桥梁模型、真实重构等方法；
 - [`references/worked-examples.md`](./references/worked-examples.md)：OOP 与 MuJoCo 两个并列的完整转写案例；
-- [`tests/scenarios.md`](./tests/scenarios.md)：从真实失败中整理出的基线与压力测试场景。
+- [`tests/scenarios.md`](./tests/scenarios.md)：从真实失败中整理出的基线与压力测试场景；
+- [`tests/knowledge-graph-scenarios.md`](./tests/knowledge-graph-scenarios.md)：专门回归“节点讲过但关系边没讲”的隐蔽失败。
 
 ## 核心判据
 
@@ -105,4 +106,4 @@ XML/MJCF 增量构造
 
 这类 skill 很容易退化成“循序渐进、面向初学者、不要太啰嗦”的口号。
 
-修改时应优先从 [`tests/scenarios.md`](./tests/scenarios.md) 增加一个能复现实际失败的场景，再补规则或案例。不要只因为某条原则“听上去正确”就继续堆指导语。
+修改时应优先从 [`tests/scenarios.md`](./tests/scenarios.md) 或 [`tests/knowledge-graph-scenarios.md`](./tests/knowledge-graph-scenarios.md) 增加一个能复现实际失败的场景，再补规则或案例。不要只因为某条原则“听上去正确”就继续堆指导语。
