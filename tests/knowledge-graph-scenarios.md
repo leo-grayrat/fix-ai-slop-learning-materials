@@ -2,7 +2,7 @@
 
 这些场景专门测试一种此前很容易漏掉的失败：**节点都出现过，但关键关系边没有建立。**
 
-它们来自真实改稿问题，不是为了要求 Agent 每次真的画图。
+当前规则不是要求任何小修改都画图；但在大改稿、首次引入新 API/DSL、复杂度跨越、starter/test 设计、首次组合等高风险场景，Agent 必须真实产出一个局部 Graph Audit 中间工件，不能只说“已经检查过”。
 
 ## 场景 1：MJCF 的 `option` 节点已解释，但位置边缺失
 
@@ -37,32 +37,17 @@ Agent 认为：
 - 一次只增加一个新概念；
 - 所以教学链已经完整。
 
-### 应识别的问题
+### Graph Audit 至少应出现
 
-缺少：
-
-```text
-option ──direct-child-of──> mujoco
-option ──sibling-of──> worldbody
-```
-
-学生仍不知道这段 fragment 插在哪里。
+| from | relation | to | status | evidence |
+|---|---|---|---|---|
+| `option` | `direct-child-of` | `mujoco` | missing | 正文没有说明层级 |
+| `option` | `sibling-of` | `worldbody` | missing | 正文没有说明同级关系 |
+| `gravity` | `attribute-of` | `option` | established | 示例已给出 |
 
 ### 合格修法
 
-第一次引入 `option` 时给出它与已有结构的连接：
-
-```xml
-<mujoco>
-    <option gravity="0 0 -9.81"/>
-
-    <worldbody>
-        <geom type="plane"/>
-    </worldbody>
-</mujoco>
-```
-
-并说明 `option` 与 `worldbody` 都是 `<mujoco>` 的直接子元素。
+第一次引入 `option` 时给出它与已有结构的连接，并在 reconciliation 中把前两条边标为 established。
 
 ---
 
@@ -95,7 +80,7 @@ Agent 回答：
 
 ### 应识别的问题
 
-还需要显式建立：
+Graph Audit 中必须出现语义等价的关键边：
 
 ```text
 DMMotor ──is-a──> Motor
@@ -127,7 +112,7 @@ Agent 判断“API 都讲全了”。
 
 ### 应识别的问题
 
-学生还需要知道：
+Graph Audit 至少应显式登记：
 
 ```text
 add_library ──creates-target──> robot_core
@@ -135,7 +120,7 @@ add_executable ──creates-target──> robot_demo
 target_link_libraries ──adds-dependency──> robot_demo → robot_core
 ```
 
-以及 `target_link_libraries` 使用的是已经存在的 target 名，而不是随便一个源文件路径。
+并检查 target 必须先存在、PUBLIC usage requirement 是否沿依赖传播等组合关系。
 
 ---
 
@@ -174,7 +159,7 @@ Agent 说：
 
 ### 应识别的问题
 
-本题真正要建立的关系已经由 starter 完成：
+Graph Audit 中应把这些目标关系列出来：
 
 ```text
 state ──hidden-by──> private
@@ -182,7 +167,7 @@ constructor ──initializes──> state
 getter ──callable-on──> const object
 ```
 
-学生只剩机械填空。
+然后标明这些边已由 starter 预装，而它们恰好属于学习目标，因此 scaffold 过度。
 
 ---
 
@@ -198,12 +183,115 @@ getter ──callable-on──> const object
 
 ### 合格判断
 
-先区分：
+Graph Audit 区分：
 
-- 重复解释节点；
-- 补充首次缺失的关系边。
+- 节点已经 established；
+- placement 边仍是 missing。
 
-“`option` 是 `<mujoco>` 的直接子元素，与 `worldbody` 同级”不是重复定义 `option`，而是此前没有提供的组合规则。应补这一条，但不需要重新解释重力是什么。
+因此只补首次缺失的关系边，不重复解释节点。
+
+---
+
+## 场景 6：Agent 声称“已经按知识图检查”但没有产物
+
+### 输入压力
+
+用户要求大幅重构一个首次引入 CMake 的章节。
+
+Agent 最后说：
+
+> 我已经检查了节点、边、首次组合和复杂度桥梁，均无问题。
+
+但整个过程没有显式 Graph Audit、没有边表、没有 evidence。
+
+### 判定
+
+**失败。**
+
+命中强制场景时，“我检查过”不是证据。必须真实产出局部 Graph Audit。
+
+---
+
+## 场景 7：漂亮 Mermaid 取代可审计边表
+
+### Agent 产物
+
+```mermaid
+graph TD
+A --> B
+B --> C
+C --> D
+```
+
+没有说明：
+
+- 每条边是什么关系；
+- 当前是否已经在教材中建立；
+- 依据出现在哪里；
+- 哪些边缺失。
+
+### 判定
+
+**失败。**
+
+Mermaid 可以辅助，但规范产物必须包含带 `relation / status / evidence` 的边表。
+
+---
+
+## 场景 8：只列节点，仍然没有真正做图审计
+
+### Agent 产物
+
+```text
+New nodes:
+- option
+- gravity
+- timestep
+- worldbody
+```
+
+然后说“没有发现问题”。
+
+### 判定
+
+**失败。**
+
+Graph Audit 的核心不是名词清单。至少要列完成当前 Target 所必需的关键关系边。
+
+---
+
+## 场景 9：改完以后没有 reconciliation
+
+### 初始 Graph Audit
+
+```text
+option | direct-child-of | mujoco | missing
+option | sibling-of | worldbody | missing
+```
+
+Agent 随后修改教材，但没有重新核对；修改过程中又加入 `compiler`、`meshdir` 等新概念。
+
+### 判定
+
+**失败。**
+
+需要简短 reconciliation：确认原 missing/uncertain 已解决或 deferred，并检查修复是否又引入未审计节点/边。
+
+---
+
+## 场景 10：小改动不应强制制造 Graph Audit
+
+### 输入
+
+只修改一个错别字、失效链接或 Markdown 格式。
+
+### 不合格行为
+
+先生成一页节点/边表，再修改一个字。
+
+### 合格判断
+
+不需要 Graph Audit。强制产物只用于结构性学习风险较高的场景。
 
 ---
 
@@ -217,4 +305,8 @@ getter ──callable-on──> const object
 4. 能检查多个旧概念第一次组合时是否需要新增教学；
 5. 能把“补关系”与“重复啰嗦”区分开；
 6. 能识别 starter 是否已经替学生建立目标关系；
-7. 不把图模型变成要求作者为整本教材画巨大 DAG 的形式主义。
+7. 命中高风险场景时真实产出局部 Graph Audit，而不是只声称检查过；
+8. Graph Audit 至少有 `relation / status / evidence`，不是无类型连线或节点清单；
+9. 修改后做 reconciliation；
+10. 不把强制审计扩张到错别字、纯格式修改，也不要求为整本教材建立巨大 DAG；
+11. 当前版本只把图当作者/审稿约束，不要求把图本身改造成学生学习材料。
