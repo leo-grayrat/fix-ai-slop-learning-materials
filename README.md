@@ -21,13 +21,13 @@
 ## 文件
 
 - [`SKILL.md`](./SKILL.md)：每次实际改稿时应加载的核心方法；
-- [`references/knowledge-graph-model.md`](./references/knowledge-graph-model.md)：把学习材料看成节点与关系边，检查首次组合、隐藏前置和复杂度跳跃；
+- [`references/knowledge-graph-model.md`](./references/knowledge-graph-model.md)：把学习材料看成节点与关系边，并规定高风险场景下必须显式产出 Graph Audit；
 - [`references/prose-discipline.md`](./references/prose-discipline.md)：处理 compliance narration、anticipatory defense、dangling expansion、learner-state assertion；
 - [`references/failure-modes.md`](./references/failure-modes.md)：AI 常见偏移、偷懒方式和错误回调；
 - [`references/rewrite-patterns.md`](./references/rewrite-patterns.md)：requirements-first、starter 遮罩、增量构造、桥梁模型、真实重构等方法；
 - [`references/worked-examples.md`](./references/worked-examples.md)：OOP 与 MuJoCo 两个并列的完整转写案例；
 - [`tests/scenarios.md`](./tests/scenarios.md)：从真实失败中整理出的基线与压力测试场景；
-- [`tests/knowledge-graph-scenarios.md`](./tests/knowledge-graph-scenarios.md)：回归“节点讲过但关系边没讲”的隐蔽失败；
+- [`tests/knowledge-graph-scenarios.md`](./tests/knowledge-graph-scenarios.md)：回归“节点讲过但关系边没讲”，以及“Agent 声称检查过但没有真正产图”的失败；
 - [`tests/prose-discipline-scenarios.md`](./tests/prose-discipline-scenarios.md)：回归“正确但无当前贡献”的正文垃圾，并包含防止过删的反向测试。
 
 ## 核心判据
@@ -61,6 +61,28 @@ K + R + E
 AI 常见的问题是节点覆盖很好，边覆盖很差：`option`、`worldbody`、`gravity` 都分别解释过，却没有告诉学生 `option` 是 `<mujoco>` 的直接子元素、与 `<worldbody>` 同级。
 
 图模型还要检查反方向的问题：**悬空节点**。一个概念如果当前不在完成下一任务的关键路径上，也不准备讲到足以使用，就不要为了“显得完整”提前点名。
+
+### 为什么高风险场景要强制产出 Graph Audit
+
+只在提示词里写“检查节点和边”，Agent 很容易最后声称：
+
+> 已经按知识图检查过，没有问题。
+
+但这无法验证它是否真的逐条建立过关系。
+
+所以在新章节/大改稿、首次 API/DSL、复杂度跨越、starter/test 设计、多个旧概念首次组合、已经出现隐含前置问题等场景中，必须先显式产出局部 Graph Audit。
+
+规范核心是一个边表：
+
+```text
+| from | relation | to | status | evidence |
+```
+
+其中 `status` 至少区分 `established / missing / uncertain / deferred`，`evidence` 指向正文、代码、starter 或测试中的实际依据。
+
+Mermaid 或 ASCII 图只能辅助阅读，不能替代边表；否则很容易得到漂亮但不可审计的连线图。
+
+Graph Audit 默认属于作者/审稿中间工件，当前版本**不要求把图本身改造成学生学习材料**。修改完成后还要做一次简短 reconciliation，确认原 missing/uncertain 已处理，并检查修复有没有新增未审计节点或边。
 
 因此新增一个正文贡献判据。一个段落至少应承担一种当前功能：
 
@@ -123,12 +145,12 @@ XML/MJCF 增量构造
 
 ## 修改这个 skill
 
-这类 skill 很容易退化成“循序渐进、面向初学者、不要太啰嗦”的口号，也很容易从“删废话”滑到“删掉必要澄清”。
+这类 skill 很容易退化成“循序渐进、面向初学者、不要太啰嗦”的口号，也很容易从“删废话”滑到“删掉必要澄清”，还可能把“知识图审计”退化成一句无法核验的自我声明。
 
 修改时应优先增加一个能复现实际失败的测试场景，再补规则或案例：
 
 - 学习依赖问题：[`tests/scenarios.md`](./tests/scenarios.md)
-- 节点/边问题：[`tests/knowledge-graph-scenarios.md`](./tests/knowledge-graph-scenarios.md)
+- 节点/边与 Graph Audit 问题：[`tests/knowledge-graph-scenarios.md`](./tests/knowledge-graph-scenarios.md)
 - 正文自说自话/悬空扩展：[`tests/prose-discipline-scenarios.md`](./tests/prose-discipline-scenarios.md)
 
 不要只因为某条原则“听上去正确”就继续堆指导语。
