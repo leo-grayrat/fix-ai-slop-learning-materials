@@ -1,24 +1,29 @@
 ---
 name: fixing-ai-slop-learning-materials
-description: Use when reviewing or rewriting AI-generated programming learning materials that are technically plausible but hard to learn from: unexplained APIs, complete-solution dumps, hidden task requirements, answer-copy exercises, over-scaffolded starters, abrupt complexity jumps, hollow engineering advice, defensive filler, dangling topic expansions, or over-compression after feedback.
+description: Use when reviewing or rewriting AI-generated programming learning materials that are technically plausible but hard to learn from: unexplained APIs, complete-solution dumps, hidden task requirements, answer-copy exercises, over-scaffolded starters, fragmented micro-sections, self-assessed reflection exercises, abrupt complexity jumps, hollow engineering advice, defensive filler, dangling topic expansions, or over-compression after feedback.
 ---
 
 # Fixing AI-Slop Programming Learning Materials
 
 ## Overview
 
-很多 AI 生成的编程学习资料并不“错”，但学生仍然学不会：它会先展示答案，再让学生反推题目；一次丢出大量新 API；把真实工程压成名词表；收到“太长”反馈后又把必要台阶一起删掉；还会夹杂大量自证、免责声明、预防性找补和“实际中还常见……”式悬空拓展。
+很多 AI 生成的编程学习资料并不“错”，但学生仍然学不会：它会先展示答案，再让学生反推题目；一次丢出大量新 API；把真实工程压成名词表；把一条连续推理切成十几个小节；把“跟我做”练习改成没有标准的“想一想”；收到“太长”反馈后又把必要台阶一起删掉；还会夹杂大量自证、免责声明、预防性找补和“实际中还常见……”式悬空拓展。
 
-这个 skill 修复两件事：
+这个 skill 修复三件事：
 
 1. **学习依赖和任务可完成性**；
-2. **正文中不服务当前学习任务的 AI 自说自话**。
+2. **章节边界、练习产物与反馈闭环**；
+3. **正文中不服务当前学习任务的 AI 自说自话**。
 
 核心判断：
 
 > 学生在看不到参考答案的情况下，能否仅凭此前已经学过的知识、明确的任务要求，以及不可自行推导但已提供的外部信息，独立完成当前任务？
 
-同时：
+同时问：
+
+> 这一主节是否在连续解决一个完整学习问题？
+
+> 正式练习是否有明确产物、合理实现空间，以及学生无需猜测就能获得的判定信号？
 
 > 教材中的每一段，为什么现在存在？
 
@@ -234,7 +239,7 @@ falling box
 → from_xml_path(path)
 → 立即加载
 
-需要运行时状态
+需要运行状态
 → MjData(model)
 → 立即观察 qpos/qvel
 ```
@@ -328,7 +333,62 @@ starter 不应预先完成 `D` 中的核心决策，也不能把本题要学生�
 
 开源项目阅读至少沿一个真实项目的真实文件、函数、线程或数据流走一遍。
 
-## 9. 做“贡献审计”：这段为什么存在？
+## 9. 做 Section Boundary Audit：主节是否按完整问题划分
+
+知识图的节点数量不能直接决定标题数量。一个主节应该连续解决一个可以暂时闭合的学习问题。
+
+逐个二级标题检查：
+
+- 这一节解决了什么完整问题？
+- 如果只能回答“介绍一个 API”“给某对象起名”“做下一步操作”，它是否只是操作路标？
+- 相邻两节是否处于同一条因果链，后一节只是前一节自然的下一步？
+- 去掉中间标题后，逻辑是否反而更连续？
+- 一节结束时，学生是否得到一个可以暂时停下的认识或成果？
+
+命中前三种情况时优先合并。长节仍可用三级标题导航；不要从“标题太多”回调成无结构长墙。
+
+详见 [section-exercise-design.md](references/section-exercise-design.md)。
+
+## 10. 做 Exercise Contract Audit：练习是否有产物和独立反馈
+
+Hidden-answer audit 解决“能不能独立完成”，还要继续检查练习本身是否值得做。
+
+每个正式练习写清三个槽位：
+
+```text
+Artifact: 学生最终做出什么？
+Boundary: 哪些要求已给定，哪些实现选择留给学生？
+Oracle: 不看参考答案，学生怎样独立知道结果是否正确？
+```
+
+优先让练习产出可运行、可检查的小功能或模块，而不是一串散问题。
+
+**可机械判定的核心性质优先机械判定。** 按条件选择：
+
+```text
+纯函数 / 映射 / 状态机
+→ 单元测试
+
+编译性质 / 固定输出
+→ 编译检查或输出比较
+
+仿真动态行为
+→ 无界面固定步数的性质检查
+
+视觉、实物、开放设计、解释质量
+→ 明确 rubric 的人工验收
+```
+
+评测机告诉学生“是否满足契约”，不逐步泄漏“应该怎么写”。自动测试仍受第 7 步约束，不得偷偷扩题。
+
+不要把“跟我做”机械回调成“想一想”。
+
+- 逐步规定变量、语句和顺序：实现工作被作者拿走；
+- “完成后解释/谈谈理解/画一下结构”且无答案标准：反馈没有闭环。
+
+解释题可以存在，条件是**解释本身就是学习产物**，并且有可对照的答案要点或 rubric。
+
+## 11. 做“贡献审计”：这段为什么存在？
 
 AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习任务。
 
@@ -396,7 +456,7 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 
 完整说明见 [prose-discipline.md](references/prose-discipline.md)。
 
-## 10. 最后才做局部去啰嗦
+## 12. 最后才做局部去啰嗦
 
 “局部啰嗦程度”和“学习完整性”是两个维度。
 
@@ -421,7 +481,7 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 - 关键组合关系；
 - 从一个可工作版本演化到下一个版本的过程。
 
-删完后重新跑前九项审计，并对强制 Graph Audit 场景做 reconciliation。
+删完后重新跑前十一项审计，并对强制 Graph Audit 场景做 reconciliation。
 
 ---
 
@@ -468,11 +528,16 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 - [ ] 隐藏参考答案后，练习仍可独立完成；
 - [ ] 零脑补测试能给关键结构决定找到来源；
 - [ ] 练习没有退化成复制上一屏；
+- [ ] 正式练习有明确 Artifact / Boundary / Oracle；
+- [ ] 可机械判定的核心性质优先由测试、编译检查或无界面仿真验收；
+- [ ] 解释型练习只有在解释本身是学习目标且存在答案要点/rubric 时保留；
 - [ ] starter 没有替学生完成当前学习目标；
 - [ ] 测试没有新增隐藏需求；
 - [ ] 首次出现没有同时塞入大量未知节点；
 - [ ] 首次组合所需关键边已经建立；
 - [ ] 相邻任务没有无法跨越的复杂度跳跃；
+- [ ] 主节按完整学习问题划分，没有把每个微操作或知识节点单独升格为二级标题；
+- [ ] 合并碎节后仍有足够导航，没有回调成无结构长墙；
 - [ ] 后半程工程/调试/开源阅读有实际操作；
 - [ ] 非必要概念遵循 teach-or-defer，没有大量悬空节点；
 - [ ] 正文没有用自证、预防性找补、学习者状态断言冒充教学；
@@ -484,11 +549,13 @@ AI 教材常出现另一种垃圾：技术上正确，但不服务当前学习�
 # References
 
 - 常见结构性失败：[failure-modes.md](references/failure-modes.md)
+- 章节边界、练习产物与反馈闭环：[section-exercise-design.md](references/section-exercise-design.md)
 - 自说自话、找补、悬空拓展与对比纠偏：[prose-discipline.md](references/prose-discipline.md)
 - 知识图节点/边模型与强制审计工件：[knowledge-graph-model.md](references/knowledge-graph-model.md)
 - 常用改写模式及灰区：[rewrite-patterns.md](references/rewrite-patterns.md)
 - OOP 与 MuJoCo 完整案例：[worked-examples.md](references/worked-examples.md)
 - 公开回归场景（真实失败演化）：[scenarios.md](tests/scenarios.md)
+- 章节边界与练习反馈回归：[section-exercise-scenarios.md](tests/section-exercise-scenarios.md)
 - 图模型回归：[knowledge-graph-scenarios.md](tests/knowledge-graph-scenarios.md)
 - 正文纪律回归：[prose-discipline-scenarios.md](tests/prose-discipline-scenarios.md)
 - fresh holdout / A-B / 评分协议：[evaluation-protocol.md](tests/evaluation-protocol.md)
