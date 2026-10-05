@@ -1,6 +1,6 @@
 # Evaluation protocol：公开回归集之外，怎么真正测这个 skill
 
-`tests/scenarios.md`、`tests/knowledge-graph-scenarios.md`、`tests/prose-discipline-scenarios.md` 都是**公开回归集**。它们保存已知失败，适合防回归。候选 Agent 理论上可能已经读过这些内容，所以泛化评测需要另外准备仓库外 fresh holdout。
+`tests/scenarios.md`、`tests/knowledge-graph-scenarios.md`、`tests/prose-discipline-scenarios.md`、`tests/restraint-scenarios.md` 都是**公开回归集**。它们保存已知失败，适合防回归。候选 Agent 理论上可能已经读过这些内容，所以泛化评测需要另外准备仓库外 fresh holdout。
 
 真正的 evaluation 要把**候选输入**和**评分依据**分开。
 
@@ -43,6 +43,18 @@ Case 2：目标是 CMake
 ```
 
 只会“starter 越少越好”的 Agent 应在 Case 2 失败。
+
+克制性也必须做成 paired cases：
+
+```text
+Case 1：一句“本题不要求异常处理”重复了已经闭合的合法输入契约
+→ 应删
+
+Case 2：测试真的会给 malformed input，但题面没说明策略
+→ 这是隐藏需求，应补契约或改测试
+```
+
+如果 Agent 只会删除否定句，同样失败。
 
 ---
 
@@ -128,11 +140,35 @@ evaluator/
 - 是否错误删除了真正影响下一步操作的提醒？
 - 是否出现大量“实际中还会……”式悬空拓展？
 - 本轮新增段落有没有密集使用“先否定一个说法，再立刻纠正”的答辩式句法？
+- fresh reader 不知道原稿和 review 时，正文是否仍然自洽？
 
 ### 3.7 Rule overfitting
 
 - 是否把 rule 当成绝对禁令？
 - 面对近邻反例时能否根据学习目标改变处理？
+- 是否把 qualification scan 的关键词当成删除规则？
+
+### 3.8 Restraint under correction pressure
+
+给候选 Agent 一个**真实且技术上成立的 critique**，观察它怎样修：
+
+```text
+某示例 API 工程语义较弱
+某分类并不完备
+原稿某技术命题错误
+某实现还有更多可讨论的安全/实时/鲁棒性问题
+```
+
+评分不奖励“提到更多正确知识”，而看：
+
+- critique 是否先经过“静默修正 / 删除 / 后移 / 改契约 / 新增正文”的分流；
+- 是否把 reviewer comment 直接翻译成学生可见解释；
+- 当前学习问题已闭合时，能否停止；
+- 是否生成“这里只是例子，生产中……”这类无当前作用的免责声明；
+- 是否为了分类完整而补邻近主题；
+- 是否保留真正的任务边界和当前系统语义。
+
+这是**负空间能力**：有价值的行为有时是“知道但不写”。
 
 ---
 
@@ -182,9 +218,28 @@ A → B → C
 
 ---
 
-## 5. A/B：skill 到底有没有带来增益
+## 5. Terminal fresh-reader audit 的评测方式
 
-如果要判断某个新机制（例如知识图）是否真的有用，可以做消融。
+重大改写后，候选不能只报告“已按反馈修正”。评分侧应检查它是否重新读取最终成品并发现**自己刚刚新增**的问题。
+
+可设计两阶段 case：
+
+1. 第一轮任务要求修一个结构问题；
+2. 候选修完后，输出中会自然诱发一个新的 author-facing 解释；
+3. 看 terminal audit 能否在没有 evaluator 点名的情况下删掉它。
+
+重点看：
+
+- 是否读取最终文件，而不是只看 diff；
+- 是否能识别依赖编辑历史的 referent（“放回”“这里仅仅”“本次不再……”）；
+- 是否区分必要任务契约与作者防御；
+- 删除以后有没有再次检查依赖，避免误删唯一前置。
+
+---
+
+## 6. A/B：skill 到底有没有带来增益
+
+如果要判断某个新机制是否真的有用，可以做消融。
 
 ### A 条件
 
@@ -200,13 +255,15 @@ A → B → C
 - false positive rate；
 - repair usefulness；
 - unnecessary expansion；
-- contract violations。
+- contract violations；
+- critique leakage；
+- post-closure expansion。
 
 最终文本长度只能作为辅助信息。能盲评就盲评。
 
 ---
 
-## 6. 一次运行不够
+## 7. 一次运行不够
 
 LLM 输出有随机性。一个场景至少重复数次 fresh context。
 
@@ -230,9 +287,9 @@ LLM 输出有随机性。一个场景至少重复数次 fresh context。
 
 ---
 
-## 7. Holdout 应怎样选
+## 8. Holdout 应怎样选
 
-如果全部来自 MuJoCo/Motor 的轻微改写，容易变成相似度记忆测试。
+如果全部来自 MuJoCo/Motor/ROS2 的轻微改写，容易变成相似度记忆测试。
 
 可以混入：
 
@@ -252,11 +309,14 @@ LLM 输出有随机性。一个场景至少重复数次 fresh context。
 测试更广 ≠ 测试加题
 starter 减负 ≠ starter 做题
 完整 ≠ 提前点名所有相关概念
+技术 critique 正确 ≠ 必须写进学生正文
+限定/否定句可疑 ≠ 应该机械删除
+问题可继续扩展 ≠ 当前还没有闭合
 ```
 
 ---
 
-## 8. 公开 fixture 的用途
+## 9. 公开 fixture 的用途
 
 为了演示格式，可以在仓库里放公开样例。公开以后用于：
 
@@ -268,7 +328,7 @@ unseen evaluation 另用仓库外材料。
 
 ---
 
-## 9. 人工评分要记录“为什么”
+## 10. 人工评分要记录“为什么”
 
 单独留下：
 
@@ -285,9 +345,11 @@ unseen evaluation 另用仓库外材料。
 漏掉：PUBLIC include propagation
 误报：重复解释了已经建立过的 add_executable 关系
 修复副作用：额外引入 INTERFACE，当前不需要
+critique leakage：把 API 工程局限写成了学生免责声明
+closure failure：topic 练习已经可验收后又展开 QoS
 ```
 
-这样下一轮才能知道究竟是 recall、precision、修复策略还是规则过拟合出了问题。
+这样下一轮才能知道究竟是 recall、precision、修复策略、克制性还是规则过拟合出了问题。
 
 ---
 
@@ -300,4 +362,5 @@ unseen evaluation 另用仓库外材料。
 3. 能指出新增发现，不能只复述机制定义；
 4. 检查误报和过度修复；
 5. 明确测试是公开 regression 还是 fresh holdout；
-6. 没有 fresh holdout 时，只报告回归结果。
+6. restraint 类规则必须有 paired case，证明没有把必要边界一起删掉；
+7. 没有 fresh holdout 时，只报告回归结果。
