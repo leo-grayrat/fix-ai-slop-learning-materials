@@ -641,3 +641,67 @@ shape / size / stride
 > \`len(names) == 12\`
 
 通常已经足够，不需要再解释“长度是什么意思”。opaque edge 的判据是 **referent 和操作含义是否缺失**，不是看到“长度/索引”就扩写。
+
+
+---
+
+# 场景 14：中间 API 被误写成目标，下一步像凭空出现
+
+## 材料
+
+教材从多关节模型中的固定下标问题出发：
+
+> 直接写 `data.qpos[7]` 很难知道对应哪个关节，因此根据关节名字查询。
+
+接着单独成节：
+
+```text
+## 根据名字找到 joint
+```
+
+介绍 `mj_name2id(...)` 并得到 `joint_id`。下一节又突然写：
+
+> 找到 joint id 后，还要把它映射到 `data.qpos`。
+
+## 问题
+
+技术上每句话都成立，但原始学习目标其实不是“获得 joint id”，而是：
+
+```text
+已知关节名字
+→ 读取这个关节当前的位置/速度状态
+```
+
+`joint_id` 只是 MuJoCo API 链中的中间产物。正文在它这里制造了一个假闭合点，于是 `jnt_qposadr` 看起来像作者突然追加的新要求。
+
+## Graph Audit
+
+至少记录：
+
+| from | relation | to | status | evidence |
+|---|---|---|---|---|
+| joint name | lookup-produces | joint id | established | `mj_name2id` 已解释 |
+| joint id | locates-state-layout-via | `jnt_qposadr/jnt_dofadr` | established/missing | 视正文而定 |
+| whole chain | serves-goal | read current joint state | missing | 正文把 joint id 写成了阶段终点 |
+
+## 合格修复
+
+先明确完整问题，例如：
+
+> 多关节模型中，怎样从关节名字读到它当前的 q/qdot？
+
+然后让中间 API 连续服务这个目标：
+
+```text
+"joint1"
+→ mj_name2id(...)
+→ joint_id
+→ jnt_qposadr / jnt_dofadr
+→ data.qpos[...] / data.qvel[...]
+```
+
+可以分段解释 API，但不要让中间返回值冒充已经闭合的学习目标。
+
+## 负对照
+
+如果一个中间结果本身就是下一阶段需要独立操作、验证或复用的真实产物，那么可以单独成节。判断依据是学习问题是否真的在这里闭合，不是“它是不是中间变量”。
