@@ -120,6 +120,63 @@ option ──sibling-of──> worldbody
 
 **“前面讲过 A 和 B”只能证明两个节点出现过，不能自动推出 A 与 B 的组合关系已经建立。**
 
+### 2.1 边写出来了，也可能仍然是 opaque edge
+
+有些教材已经写出一条关系，但关系词本身没有落到具体表示上：
+
+```text
+model.nu ──表示──> ctrl 的长度
+jnt_qposadr ──给出──> qpos 地址
+```
+
+这类句子从形式上看“有边”，学生却仍可能无法回答：
+
+- 长度数的是哪个对象里的什么元素？
+- 一个元素代表什么？
+- “地址”是内存地址，还是数组下标？
+- 返回值接下来怎样用于访问状态？
+
+把这种边记为 **opaque edge**：端点和关系名都出现了，但缺少让关系可解释、可操作的表示桥梁。
+
+例如：
+
+```text
+actuator ──owns-one-control-slot-in──> data.ctrl
+model.nu ──counts-elements-of──> data.ctrl
+```
+
+一旦这两条关系建立，`model.nu == 1`、`data.ctrl[0]` 的含义就能从当前对象直接推出。
+
+再例如：
+
+```text
+joint_id
+  ──indexes──> model joint table
+
+model.jnt_qposadr[joint_id]
+  ──returns-start-index-in──> data.qpos
+```
+
+“起始下标”比悬空的“地址”更接近学生实际执行的 Python 访问，也解释了为什么 joint id 不能直接拿来索引 `qpos`。
+
+审计 opaque edge 时问四件事：
+
+1. 关系作用于哪个具体对象或表示？
+2. 数量/索引/偏移到底数或定位什么？
+3. 一个元素、一个单位或一个槽位代表什么？
+4. 学生能否据此完成紧接着的访问、映射、计算或判断？
+
+高风险词可以帮助定位：
+
+```text
+长度 / 大小 / 维度 / 数量
+地址 / 索引 / 下标 / 偏移
+顺序 / 映射 / 对应
+shape / size / stride
+```
+
+它们不是禁词。前文已经明确对象和表示时，例如“`names` 是 12 个关节名组成的列表，`len(names) == 12`”，无需重复展开。
+
 ## 3. 首次组合审计
 
 首次出现审计问：
@@ -148,8 +205,9 @@ option ──sibling-of──> worldbody
 2. **为什么现在需要？**
 3. **怎样写？**
 4. **怎样接进已有结构？**
+5. **这里使用的关系词是否已经落到具体对象和操作？** 例如“长度”数什么，“地址”返回什么，“映射”两端各是什么。
 
-第四问经常被 AI 漏掉。
+第四问和第五问都经常被 AI 漏掉。
 
 ## 4. 零脑补测试
 
@@ -164,6 +222,7 @@ option ──sibling-of──> worldbody
 为什么这个函数接收这个参数？
 为什么这个对象能被这个接口使用？
 为什么这个 target 能被 link？
+这句话说“长度/地址/索引/映射”时，具体数或定位的是什么？
 ```
 
 每个答案必须能指向以下至少之一：
@@ -395,6 +454,7 @@ option | direct-child-of | mujoco | missing | 当前正文只解释 option 语�
 这样会留下可检查的结果：
 
 - 漏边直接显示为 `missing`；
+- 已写出但不可解释/不可操作的边显示为 `opaque`；
 - 错边变成可被指出的明确错误；
 - “我已经检查过”无法替代表格本身。
 
@@ -410,7 +470,7 @@ Mermaid/ASCII 图可以额外生成，负责辅助阅读；边表负责审计。
 
 改稿完成后，重新对照 Graph Audit：
 
-1. 原先 `missing / uncertain` 的边是否变成 `established`，或明确 `deferred`；
+1. 原先 `missing / opaque / uncertain` 的边是否变成 `established`，或明确 `deferred`；
 2. 新增代码/段落是否引入了未审计的新节点或边；
 3. `dangling nodes` 是否删除、后移，或有明确当前用途；
 4. bridge risk 是否通过桥梁步骤消解；
