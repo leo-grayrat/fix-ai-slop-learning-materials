@@ -1,6 +1,6 @@
 ---
 name: fixing-ai-slop-learning-materials
-description: Use when reviewing or rewriting AI-generated programming learning materials that are technically plausible but hard to learn from: hidden prerequisites, answer-copy exercises, over-scaffolded starters, fragmented micro-sections, hollow engineering advice, defensive filler, coverage anxiety, dangling expansions, critique leakage, or over-compression after feedback.
+description: Use when reviewing or rewriting AI-generated programming learning materials that are technically plausible but hard to learn from: hidden prerequisites, missing or opaque relations, answer-copy exercises, over-scaffolded starters, fragmented micro-sections, hollow engineering advice, defensive filler, coverage anxiety, dangling expansions, critique leakage, or over-compression after feedback.
 ---
 
 # Fixing AI-Slop Programming Learning Materials
@@ -101,7 +101,7 @@ Actions:
 - 补 / 后移 / 删除 / 保持
 ```
 
-Graph Audit 是作者/审稿中间工件，默认不要写进学生正文。改完后必须 reconciliation：原先 missing/uncertain 的边是否处理；是否新增未审计节点；dangling nodes 是否删除、后移或真正教学。
+Graph Audit 是作者/审稿中间工件，默认不要写进学生正文。改完后必须 reconciliation：原先 missing/opaque/uncertain 的边是否处理；是否新增未审计节点；dangling nodes 是否删除、后移或真正教学。
 
 详见 [knowledge-graph-model.md](references/knowledge-graph-model.md)。
 
