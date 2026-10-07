@@ -63,7 +63,8 @@ A ──contains / sibling / attaches-to──> B
 
 ```text
 motor actuator ──drives──> joint1
-joint1 ──position stored at──> qpos address
+joint_id ──indexes──> model.jnt_qposadr
+model.jnt_qposadr[joint_id] ──is-start-index-in──> data.qpos
 Thread(target=worker) ──executes──> worker
 ```
 
@@ -141,7 +142,7 @@ jnt_qposadr ──给出──> qpos 地址
 例如：
 
 ```text
-actuator ──owns-one-control-slot-in──> data.ctrl
+actuator i ──has-scalar-control-at──> data.ctrl[i]
 model.nu ──counts-elements-of──> data.ctrl
 ```
 
@@ -151,7 +152,7 @@ model.nu ──counts-elements-of──> data.ctrl
 
 ```text
 joint_id
-  ──indexes──> model joint table
+  ──indexes──> model.jnt_qposadr
 
 model.jnt_qposadr[joint_id]
   ──returns-start-index-in──> data.qpos
