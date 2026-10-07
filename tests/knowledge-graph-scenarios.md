@@ -555,3 +555,87 @@ motor 的 joint 属性引用 worldbody 中已有的 joint1；
 9. 有负对照，允许本来写得好的材料通过；
 10. 纯格式修改不触发 Graph Audit；
 11. 当前版本把图作为作者/审稿约束，学生材料是否展示另行判断。
+
+
+---
+
+# 场景 13：边已经写出来，但关系本身仍是 opaque edge
+
+## 材料 A：\`model.nu\`
+
+教材写：
+
+> \`model.nu\` 表示控制输入 \`ctrl\` 的长度。
+
+从粗粒度 Graph Audit 看，似乎已经有：
+
+\`\`\`text
+model.nu ──表示──> ctrl 的长度
+\`\`\`
+
+但 fresh learner 仍然可能不知道“长度”数的是什么。这里缺的是表示桥梁：\`data.ctrl\` 是一个数值数组，每个元素保存一个标量 actuator 控制输入，\`model.nu\` 记录这个数组有多少个控制元素。
+
+合格修复应让学生能从关系直接推出当前操作，例如：
+
+\`\`\`text
+一个 motor actuator
+→ 一个标量控制槽位
+→ model.nu == 1
+→ data.ctrl 有 1 个元素
+→ data.ctrl[0] 可写入这个 motor 的控制输入
+\`\`\`
+
+## 材料 B：\`jnt_qposadr\`
+
+教材写：
+
+> \`model.jnt_qposadr[joint_id]\` 给出 joint 在 \`qpos\` 中的起始地址。
+
+“地址”仍可能是 opaque relation。当前 Python 代码真正需要的是：
+
+> 返回该 joint 的位置状态在 \`data.qpos\` 数组中的**起始下标**。
+
+之所以称“起始”，是因为不同 joint 可能占用不同数量的 \`qpos\` 元素；hinge 占 1 个，free joint 会占多个。于是学生知道返回值可以直接用于 \`data.qpos[qpos_adr]\`，也知道它为什么不等于 joint id。
+
+## Graph Audit 怎样记录
+
+旧写法：
+
+| from | relation | to | status |
+|---|---|---|---|
+| \`model.nu\` | means | ctrl length | established |
+
+应改成：
+
+| from | relation | to | status | evidence |
+|---|---|---|---|---|
+| \`model.nu\` | counts-elements-of | \`data.ctrl\` | opaque | 正文只写“长度”，没有说明数组元素代表什么 |
+| actuator | owns-control-slot-in | \`data.ctrl\` | missing | 尚未建立 actuator 与 ctrl 元素的一一对应 |
+
+修复后才能标成 \`established\`。
+
+## 高风险关系词扫描
+
+下面这些词只用于定位候选，不是禁词：
+
+\`\`\`text
+长度 / 大小 / 维度 / 数量
+地址 / 索引 / 下标 / 偏移
+顺序 / 映射 / 对应
+shape / size / stride
+\`\`\`
+
+发现后问：
+
+1. 它作用于哪个具体对象？
+2. 它数的、索引的、偏移的究竟是什么？
+3. 一个元素/一个单位代表什么？
+4. 学生能否据此写出或解释紧接着的访问、映射或计算？
+
+## 负对照
+
+如果前文已经明确 \`names\` 是一个包含 12 个关节名的 Python 列表，那么：
+
+> \`len(names) == 12\`
+
+通常已经足够，不需要再解释“长度是什么意思”。opaque edge 的判据是 **referent 和操作含义是否缺失**，不是看到“长度/索引”就扩写。
