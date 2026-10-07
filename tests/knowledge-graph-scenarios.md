@@ -281,7 +281,7 @@ mj_step
 12 hinge
 12 actuator
 ctrl
-joint name → id → qpos address
+joint name → joint id → qpos start index
 free base
 initial pose
 ```
@@ -319,7 +319,7 @@ hinge + motor
 → actuator attachment + ctrl
 
 name lookup on one joint
-→ name → id → address
+→ name → joint id → qpos start index
 ```
 
 这样才能解释 bridge 怎样缩短路径。
@@ -374,7 +374,7 @@ C --> D
 不知道：
 
 - 每条边是什么 relation；
-- established / missing / uncertain 哪个状态；
+- established / missing / opaque / uncertain 哪个状态；
 - evidence 在哪；
 - 哪条边决定下一步可写性。
 
