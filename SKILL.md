@@ -11,7 +11,7 @@ AI 生成的编程教材常常“每句话都对”，但整体仍然难学：�
 
 这个 skill 用五个不变量约束改稿：
 
-1. **Dependency invariant**：当前任务需要的节点和边都建立，不依赖作者脑补。
+1. **Dependency invariant**：当前任务需要的节点和边都建立，关键边的关系本身可解释、可操作，不依赖作者脑补。
 2. **Problem-boundary invariant**：主节按完整学习问题组织，不按 API 或微操作切碎。
 3. **Exercise invariant**：练习留下真实决策，并提供独立可判定反馈。
 4. **Audience invariant**：学生正文只保留服务 fresh learner 当前任务的信息；审稿历史、作者自证和覆盖焦虑不泄漏。
@@ -60,6 +60,8 @@ K + R + E
 
 AI 很容易做到“节点覆盖”，却漏掉“边覆盖”。分别介绍过 A、B、C，不代表学生已经会组合 `A(B(C))`。
 
+还要警惕 **opaque edge**：边的两端和关系词都出现了，但关系没有落到具体表示上。例如“`model.nu` 是 `ctrl` 的长度”“某字段给出 qpos 地址”形式上都有关系，fresh learner 却仍不知道“长度”数什么、所谓“地址”能否直接作为数组下标使用。关键边不仅要存在，还要让学生能据此执行紧接着的访问、映射、计算或判断。
+
 ## 高风险场景必须产出 Graph Audit
 
 以下情况在改写前显式产出局部审计：
@@ -87,7 +89,7 @@ New nodes:
 Required edges:
 | from | relation | to | status | evidence |
 |---|---|---|---|---|
-| ... | ... | ... | established / missing / uncertain / deferred | ... |
+| ... | ... | ... | established / missing / opaque / uncertain / deferred | ... |
 
 Dangling nodes:
 - ...
@@ -185,6 +187,7 @@ falling box → single joint → single joint + motor → 完整四足
 - 它是什么、怎么写、怎样用？
 - 放在哪里、怎样接到已有结构？
 - 是否混入只为示例“看起来完整”的内容？
+- 如果用了“长度 / 大小 / 维度 / 地址 / 索引 / 偏移 / 映射 / 对应 / shape / stride”等关系词，它具体作用于哪个对象？学生能否说清一个元素/槽位/下标代表什么，并据此完成下一步操作？
 
 再检查第一次组合多个旧概念的位置。十几行代码可以很平滑，三行也可能藏着关键未说明关系；不要用长度替代依赖审计。
 
@@ -232,9 +235,10 @@ falling box → single joint → single joint + motor → 完整四足
 为什么同级/嵌套？
 为什么这个参数传给这里？
 为什么这个 target 能被引用？
+这句话里的“长度/地址/索引/映射”具体数或定位的是什么？
 ```
 
-答案必须能指回 K、R、E 或此前正文。
+答案必须能指回 K、R、E 或此前正文。对于数量、索引和映射关系，还要能指回一个具体表示：哪个数组/表/对象、元素是什么、返回值怎样用于后续操作。只知道“API 文档就是这么叫”仍可能是 opaque edge。
 
 - 信息不足：补题面、知识或组合规则；
 - 信息足够但刚刚完整展示过同一实现：练习退化成抄写。
@@ -456,6 +460,7 @@ Oracle: 不看参考答案，怎样独立知道结果是否正确？
 - [ ] 高风险场景真实产出 Graph Audit，关键边有 relation / status / evidence；
 - [ ] Graph Audit 修改后完成 reconciliation；
 - [ ] 首次出现与首次组合的关键边已经建立；
+- [ ] 关键边没有停在“长度 / 地址 / 映射 / 对应”等 opaque relation；数量、下标、槽位等都能落到具体对象和后续操作；
 - [ ] 隐藏答案后任务仍可独立完成；
 - [ ] starter 没有替学生完成当前决策；
 - [ ] 测试没有新增隐藏需求；
