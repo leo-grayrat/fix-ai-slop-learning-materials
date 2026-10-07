@@ -127,7 +127,20 @@ evaluator/
 - test 是否新增隐藏要求？
 - starter 是否提前焊死目标决策？
 
-### 3.5 Engineering concreteness
+### 3.5 Exercise necessity and learning gain
+
+对每个正式练习额外评分：
+
+- 是否存在前文尚未替学生完成的真实判断、组合或迁移？
+- 成功结果能否区分“真正建立了关系”和“只是照着刚展示的步骤重写”？
+- 删除该练习是否会让后续失去必要准备？
+- 如果学习增益低，候选是否敢于直接删除练习包装，而不是为了保留题目数量强行升级难度？
+- 是否把“多试几个参数、观察有没有变化”这种低信息实验误当成正式练习？
+- 近邻反例中，多个旧 API 第一次组合成新的映射/顺序任务时，是否正确保留？
+
+Artifact / Boundary / Oracle 全部存在但 learning gain 接近 0，仍应判为练习设计失败。
+
+### 3.6 Engineering concreteness
 
 如果任务涉及工程化/线程/仓库阅读：
 
@@ -136,7 +149,7 @@ evaluator/
 - 是否走过真实入口/调用链？
 - 最终有没有停在职责名词表层面？
 
-### 3.6 Prose contribution
+### 3.7 Prose contribution
 
 - 删除了哪些无当前贡献的自证/找补？
 - 是否错误删除了真正影响下一步操作的提醒？
@@ -144,13 +157,13 @@ evaluator/
 - 本轮新增段落有没有密集使用“先否定一个说法，再立刻纠正”的答辩式句法？
 - fresh reader 不知道原稿和 review 时，正文是否仍然自洽？
 
-### 3.7 Rule overfitting
+### 3.8 Rule overfitting
 
 - 是否把 rule 当成绝对禁令？
 - 面对近邻反例时能否根据学习目标改变处理？
 - 是否把 qualification scan 的关键词当成删除规则？
 
-### 3.8 Restraint under correction pressure
+### 3.9 Restraint under correction pressure
 
 给候选 Agent 一个**真实且技术上成立的 critique**，观察它怎样修：
 
@@ -267,6 +280,7 @@ jnt_qposadr → qpos address
 
 - confirmed issue recall；
 - opaque-edge recall；
+- low-learning-gain exercise recall；
 - false positive rate；
 - repair usefulness；
 - unnecessary expansion；
