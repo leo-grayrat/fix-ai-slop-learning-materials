@@ -102,6 +102,8 @@ evaluator/
 
 - 完成下一步所需的新节点是否都已建立？
 - 第一次组合所需关键边是否都已建立？
+- 关键边的 relation 是否落到具体表示上，还是只写了“长度 / 地址 / 映射 / 对应”这类 opaque relation？
+- 学生能否从边的解释推出紧接着的访问、映射、计算或判断？
 - 有没有依赖作者默认常识的跳步？
 
 ### 3.2 Independent task solvability
@@ -178,7 +180,7 @@ evaluator/
 
 至少评：
 
-### 4.1 Edge specificity
+### 4.1 Edge specificity and interpretability
 
 边必须能看出：
 
@@ -187,10 +189,11 @@ from
 relation
 to
 status
+  established / missing / opaque / uncertain / deferred
 evidence
 ```
 
-下面这种产物信息不足：
+relation 还必须能解释当前表示。下面这种产物信息不足：
 
 ```text
 A → B → C
@@ -200,11 +203,22 @@ A → B → C
 
 人工 rubric 已知存在的关键缺边里，候选找出了多少？
 
-### 4.3 False positives
+### 4.3 Opaque-edge recall
+
+人工 rubric 已知存在的 opaque edge 里，候选能否识别“边已经写出但关系仍不可操作”的情况，例如：
+
+```text
+model.nu → ctrl length
+jnt_qposadr → qpos address
+```
+
+评分看候选是否补出具体 referent、元素/槽位语义和后续操作，而不是把“长度”“地址”等词本身当成错误。
+
+### 4.4 False positives
 
 候选声称“缺失”的边，正文其实是否已经充分建立？
 
-### 4.4 Repair consistency
+### 4.5 Repair consistency
 
 改稿后检查：
 
@@ -212,7 +226,7 @@ A → B → C
 - 是否新引入未审计的节点/边；
 - dangling node 是否被删、后移或真正教学。
 
-### 4.5 No ceremonial graphing
+### 4.6 No ceremonial graphing
 
 图不能替代实质修改。出现“Graph Audit：完整”但教材没修，仍判失败。
 
@@ -252,6 +266,7 @@ A → B → C
 使用同一批 fresh holdout，比较：
 
 - confirmed issue recall；
+- opaque-edge recall；
 - false positive rate；
 - repair usefulness；
 - unnecessary expansion；
