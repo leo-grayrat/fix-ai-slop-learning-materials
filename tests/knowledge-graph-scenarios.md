@@ -884,3 +884,46 @@ ControlData_t
 ## 通过标准
 
 Identifier Vocabulary Audit 只覆盖当前必须读懂的 API surface；陌生 token 本身不是扩课理由。
+
+
+---
+
+# 场景 19：陌生词素背后其实缺的是新概念
+
+## 材料
+
+ROS2 C++ 教程第一次出现：
+
+```cpp
+sensor_msgs::msg::JointState::SharedPtr msg
+...
+msg->position[0]
+```
+
+前置 C++ 材料没有建立 pointer / smart pointer 的读取语法。
+
+## 错误修法
+
+只补：
+
+> `Ptr` 是 pointer 的缩写，`SharedPtr` 是 shared pointer。
+
+这只翻译了词，没有让学生理解为什么后面用 `msg->position`，也没有建立当前代码需要的访问关系。
+
+## 合格处理
+
+Identifier Vocabulary Audit 应升级回 first-appearance / dependency audit。至少需要让学生能完成当前操作，例如建立：
+
+```text
+SharedPtr msg
+→ msg 持有/引用收到的 JointState 消息对象
+→ 通过 msg->field 访问消息字段
+```
+
+是否进一步讲所有权、引用计数等智能指针机制，取决于当前任务是否需要；不能因为出现 `SharedPtr` 就展开完整 C++ 内存管理课程。
+
+## 通过标准
+
+- 能识别“词义缺口”和“概念/语法缺口”的区别；
+- 不以缩写翻译替代必要的操作语义；
+- 仍保持范围克制。
