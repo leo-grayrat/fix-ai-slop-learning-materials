@@ -705,3 +705,182 @@ shape / size / stride
 ## 负对照
 
 如果一个中间结果本身就是下一阶段需要独立操作、验证或复用的真实产物，那么可以单独成节。判断依据是学习问题是否真的在这里闭合，不是“它是不是中间变量”。
+
+
+---
+
+# 场景 15：复合 API 名里只有一个新词素
+
+## 材料
+
+前文已经建立：
+
+```text
+joint
+qpos
+qvel
+address / 起始下标
+```
+
+随后出现：
+
+```python
+model.jnt_qposadr[joint_id]
+model.jnt_dofadr[joint_id]
+```
+
+## 判断
+
+`jnt_qposadr` 基本可以由已有词素组合理解：
+
+```text
+jnt + qpos + adr
+```
+
+不需要把整个名字重新拆成一节 API 词典。
+
+但 `jnt_dofadr` 中的 `dof` 是第一次出现的领域缩写，不能因为其它部分都熟悉就跳过。
+
+合格正文至少建立：
+
+```text
+DOF = degree of freedom，自由度
+qvel 按这些自由度保存速度状态
+jnt_dofadr[joint_id]
+→ 这个 joint 的速度自由度在 qvel 中从哪里开始
+```
+
+## 通过标准
+
+- 能识别“整串新”与“其中一个词素新”的区别；
+- 只补真正不可派生的词素及其当前关系；
+- 不把 `jnt_qposadr` 也机械扩成逐字解释。
+
+---
+
+# 场景 16：熟悉字段名在外部 SDK 中换了 referent
+
+## 材料
+
+课程此前约定：
+
+```text
+q / dq / kp / kd
+→ 关节侧状态和增益
+```
+
+随后阅读一个电机 SDK，官方接口写：
+
+```cpp
+cmd.q
+cmd.dq
+cmd.kp
+cmd.kd
+```
+
+但该 SDK 文档说明这些命令量属于电机转子侧。
+
+## 问题
+
+这些名字看起来全都“学过”，但 referent 已经变化。若只做词面首次出现检查，会错误地把它们标为 established。
+
+## 合格处理
+
+显式做语义对齐：
+
+```text
+课程内部 q/dq
+→ 关节侧
+
+SDK cmd.q/cmd.dq
+→ 转子侧
+
+关节目标
+→ 减速比/零位换算
+→ SDK cmd.q/cmd.dq
+```
+
+`kp/kd` 同理按当前 SDK 的转子侧定义处理。
+
+## 通过标准
+
+- 熟悉名字不能自动通过首次出现审计；
+- 检查外部 API 是否改变对象、坐标系、单位或语义层级；
+- 这种 collision 必须在第一次实际依赖前 reconciliation。
+
+---
+
+# 场景 17：新缩写出现过，但没有真正建立
+
+## 材料
+
+前文一句带过：
+
+> 实际电机内部还有电流环、FOC 等实现。
+
+后面第一次真正使用：
+
+```cpp
+cmd.mode = queryMotorMode(MotorType::GO_M8010_6, MotorMode::FOC);
+```
+
+## 判断
+
+前文“FOC”只是被点名，没有解释其含义或它在当前 API 中承担什么角色，因此不能因为字符串早已出现就视为 established。
+
+合格处理至少说明：
+
+```text
+FOC 是一种电机闭环控制模式名称；
+这里选择它，是为了让 SDK 进入当前例程使用的受控工作模式。
+```
+
+当前任务若不需要理解场定向控制的内部算法，不应顺势展开电机控制理论。
+
+## 通过标准
+
+- mention != establishment；
+- 首次实际依赖时补最小可操作含义；
+- 不因为补缩写而扩成旁支课程。
+
+---
+
+# 场景 18：专有工具名和内部实现名的处理不同
+
+## 材料 A
+
+ROS2 教程第一次出现：
+
+```bash
+colcon build
+```
+
+`colcon` 不能从学生已有英语词汇中可靠派生。
+
+### 合格处理
+
+说明它在当前流程中的角色即可：
+
+> `colcon` 是这里用来构建 ROS2 工作空间的工具；`colcon build` 会按包的构建规则生成工作空间的构建和安装产物。
+
+不要求解释名字来源。
+
+## 材料 B
+
+电机 SDK 的私有数据包内部还出现：
+
+```text
+RIS_Fbk_t
+CRC16
+ControlData_t
+```
+
+当前练习只调用高层 `MotorCmd / MotorData / sendRecv`。
+
+### 合格处理
+
+这些内部名字标记为 deferred，不因为“看不懂”就全部加入教程。
+
+## 通过标准
+
+Identifier Vocabulary Audit 只覆盖当前必须读懂的 API surface；陌生 token 本身不是扩课理由。
