@@ -1,6 +1,6 @@
 ---
 name: fixing-ai-slop-learning-materials
-description: Use when reviewing or rewriting AI-generated programming learning materials that are technically plausible but hard to learn from: hidden prerequisites, missing or opaque relations, answer-copy or low-learning-gain exercises, over-scaffolded starters, fragmented micro-sections, hollow engineering advice, defensive filler, coverage anxiety, dangling expansions, critique leakage, or over-compression after feedback.
+description: Use when reviewing or rewriting AI-generated programming learning materials that are technically plausible but hard to learn from: hidden prerequisites, missing or opaque relations, workflow/checklist substitution, formula-first exposition without object-level causality, answer-copy or low-learning-gain exercises, over-scaffolded starters, fragmented micro-sections, hollow engineering advice, defensive filler, coverage anxiety, dangling expansions, critique leakage, or over-compression after feedback.
 ---
 
 # Fixing AI-Slop Programming Learning Materials
