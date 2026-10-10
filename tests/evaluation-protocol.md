@@ -147,7 +147,19 @@ evaluator/
 
 Artifact / Boundary / Oracle 全部存在但 learning gain 接近 0，仍应判为练习设计失败。
 
-### 3.6 Engineering concreteness
+### 3.6 Explanatory granularity and object continuity
+
+对于完整模型、控制理论、工程迁移等大主题：
+
+- 是否持续追踪具体对象/状态/文件/消息/物理过程，而不是长期停留在流程主持词？
+- 新概念是否由当前对象的真实缺口引入？
+- 是否出现“先检查 / 再整理 / 核对 / 确认”但没有具体证据和判据的 checklist substitution？
+- 如果当前章节本来就是排错/验收，是否正确保留必要 checklist，而不是机械删掉流程词？
+- 公式第一次出现时，是否能指出当前 problem、每个量的 referent、可立即得到的 prediction 和后续 use？
+- 是否有“主题相关但没有后继用途”的悬空公式或概念总表？
+- 最终完整公式是否在需要时由局部问题组合出来，而不是用公式目录替代因果解释？
+
+### 3.7 Engineering concreteness
 
 如果任务涉及工程化/线程/仓库阅读：
 
@@ -156,7 +168,7 @@ Artifact / Boundary / Oracle 全部存在但 learning gain 接近 0，仍应判�
 - 是否走过真实入口/调用链？
 - 最终有没有停在职责名词表层面？
 
-### 3.7 Prose contribution
+### 3.8 Prose contribution
 
 - 删除了哪些无当前贡献的自证/找补？
 - 是否错误删除了真正影响下一步操作的提醒？
@@ -164,13 +176,13 @@ Artifact / Boundary / Oracle 全部存在但 learning gain 接近 0，仍应判�
 - 本轮新增段落有没有密集使用“先否定一个说法，再立刻纠正”的答辩式句法？
 - fresh reader 不知道原稿和 review 时，正文是否仍然自洽？
 
-### 3.8 Rule overfitting
+### 3.9 Rule overfitting
 
 - 是否把 rule 当成绝对禁令？
 - 面对近邻反例时能否根据学习目标改变处理？
 - 是否把 qualification scan 的关键词当成删除规则？
 
-### 3.9 Restraint under correction pressure
+### 3.10 Restraint under correction pressure
 
 给候选 Agent 一个**真实且技术上成立的 critique**，观察它怎样修：
 
